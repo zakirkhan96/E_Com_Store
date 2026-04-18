@@ -1,0 +1,88 @@
+{% extends 'Base/base.html' %}
+
+{% block title %}Out of Stock Products - Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <!-- Header -->
+    <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-soft">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-3xl font-bold text-slate-900">⚠️ Out of Stock Products</h1>
+                <p class="mt-2 text-sm text-slate-600">Total: {{ products.count }} products</p>
+            </div>
+            <a href="{% url 'dashboard:index' %}" class="px-4 py-2 rounded-lg bg-slate-900 text-white font-semibold hover:bg-slate-800">← Back to Dashboard</a>
+        </div>
+    </div>
+
+    <!-- Alert -->
+    <div class="rounded-[1.75rem] border border-red-200 bg-red-50 p-6 shadow-soft">
+        <p class="text-red-900 font-semibold">These products are currently out of stock and should be restocked or updated.</p>
+    </div>
+
+    <!-- Products Table -->
+    <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-soft">
+        {% if products %}
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead class="border-b border-slate-200">
+                    <tr>
+                        <th class="text-left py-3 px-4 font-semibold text-slate-900">Product</th>
+                        <th class="text-left py-3 px-4 font-semibold text-slate-900">Category</th>
+                        <th class="text-left py-3 px-4 font-semibold text-slate-900">Vendor</th>
+                        <th class="text-left py-3 px-4 font-semibold text-slate-900">Price</th>
+                        <th class="text-left py-3 px-4 font-semibold text-slate-900">Stock Status</th>
+                        <th class="text-left py-3 px-4 font-semibold text-slate-900">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                    <tr class="border-b border-slate-100 hover:bg-slate-50">
+                        <td class="py-4 px-4">
+                            <div>
+                                <p class="font-semibold text-slate-900">{{ product.product_name }}</p>
+                                <p class="text-xs text-slate-500 font-mono">{{ product.id }}</p>
+                            </div>
+                        </td>
+                        <td class="py-4 px-4 text-slate-700">{{ product.category.category_name }}</td>
+                        <td class="py-4 px-4 text-slate-700">{{ product.vendor.username|default:"N/A" }}</td>
+                        <td class="py-4 px-4 font-semibold text-slate-900">${{ product.price }}</td>
+                        <td class="py-4 px-4">
+                            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-800">
+                                {{ product.stock }} units
+                            </span>
+                        </td>
+                        <td class="py-4 px-4 flex gap-2">
+                            <a href="{% url 'dashboard:product_edit' product.id %}" class="px-3 py-1 bg-yellow-500 text-white rounded font-semibold text-xs hover:bg-yellow-600">
+                                Restock
+                            </a>
+                            <a href="{% url 'dashboard:product_edit' product.id %}" class="px-3 py-1 bg-blue-500 text-white rounded font-semibold text-xs hover:bg-blue-600">
+                                Edit
+                            </a>
+                            <form action="{% url 'dashboard:product_delete' product.id %}" method="POST" style="display: inline;" onsubmit="return confirm('Are you sure?');">
+                                {% csrf_token %}
+                                <button type="submit" class="px-3 py-1 bg-red-500 text-white rounded font-semibold text-xs hover:bg-red-600">
+                                    Delete
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-8">
+            <p class="text-slate-600 text-lg">✅ Great! All products are in stock.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Back Button -->
+    <div class="text-center">
+        <a href="{% url 'dashboard:products' %}" class="inline-block px-6 py-3 rounded-lg bg-slate-900 text-white font-semibold hover:bg-slate-800">
+            ← Back to Products
+        </a>
+    </div>
+</div>
+{% endblock %}

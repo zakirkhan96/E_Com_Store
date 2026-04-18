@@ -1,0 +1,159 @@
+{% extends 'Base/base.html' %}
+
+{% block title %}Register{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-2xl rounded-[2rem] border border-slate-200 bg-white p-8 shadow-soft sm:p-10">
+    
+    <div class="mb-8 text-center">
+        <p class="text-sm uppercase tracking-[0.3em] text-primary">Create account</p>
+        <h1 class="mt-3 text-3xl font-semibold text-slate-900">Join the marketplace</h1>
+        <p class="mt-2 text-sm text-slate-500">
+            Register as a customer or vendor and start shopping or selling today.
+        </p>
+    </div>
+
+    <form method="post" class="space-y-6">
+        {% csrf_token %}
+
+        <!-- Username -->
+        <div>
+            <label for="{{ form.username.id_for_label }}" class="block text-sm font-medium text-slate-700 mb-2">
+                {{ form.username.label }}
+            </label>
+            <input type="text"
+                   name="{{ form.username.name }}"
+                   id="{{ form.username.id_for_label }}"
+                   value="{{ form.username.value|default_if_none:'' }}"
+                   class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-slate-900 placeholder-slate-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                   placeholder="Enter your username">
+        </div>
+
+        <!-- Email -->
+        <div>
+            <label for="{{ form.email.id_for_label }}" class="block text-sm font-medium text-slate-700 mb-2">
+                {{ form.email.label }}
+            </label>
+            <input type="email"
+                   name="{{ form.email.name }}"
+                   id="{{ form.email.id_for_label }}"
+                   value="{{ form.email.value|default_if_none:'' }}"
+                   class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-slate-900 placeholder-slate-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                   placeholder="Enter your email">
+        </div>
+
+        <!-- Account Type -->
+        <div>
+            <label class="block text-sm font-medium text-slate-700 mb-3">
+                {{ form.account_type.label }}
+            </label>
+
+            <div class="space-y-3">
+                {% for radio in form.account_type %}
+                <label class="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 cursor-pointer hover:border-primary hover:bg-white transition">
+                    
+                    <span class="flex items-center">
+                        {{ radio.tag }}
+                    </span>
+
+                    <span class="text-sm font-medium text-slate-700">
+                        {{ radio.choice_label }}
+                    </span>
+
+                </label>
+                {% endfor %}
+            </div>
+
+            <p class="mt-3 text-sm text-slate-500">
+                Vendor registrations require admin approval before seller access becomes active.
+            </p>
+        </div>
+
+        <!-- Vendor Fields -->
+        <div id="vendorFields" class="hidden space-y-6">
+
+            <!-- Store Name -->
+            <div>
+                <label for="{{ form.store_name.id_for_label }}" class="block text-sm font-medium text-slate-700 mb-2">
+                    Store name
+                </label>
+                <input type="text"
+                       name="{{ form.store_name.name }}"
+                       id="{{ form.store_name.id_for_label }}"
+                       value="{{ form.store_name.value|default_if_none:'' }}"
+                       class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-slate-900 placeholder-slate-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                       placeholder="Enter your store name">
+            </div>
+
+            <!-- Store Description -->
+            <div>
+                <label for="{{ form.store_description.id_for_label }}" class="block text-sm font-medium text-slate-700 mb-2">
+                    Store description
+                </label>
+                <textarea name="{{ form.store_description.name }}"
+                          id="{{ form.store_description.id_for_label }}"
+                          rows="4"
+                          class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-slate-900 placeholder-slate-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                          placeholder="Describe your store">{{ form.store_description.value|default_if_none:'' }}</textarea>
+            </div>
+
+        </div>
+
+        <!-- Password -->
+        <div>
+            <label for="{{ form.password1.id_for_label }}" class="block text-sm font-medium text-slate-700 mb-2">
+                {{ form.password1.label }}
+            </label>
+            <input type="password"
+                   name="{{ form.password1.name }}"
+                   id="{{ form.password1.id_for_label }}"
+                   class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-slate-900 placeholder-slate-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                   placeholder="Enter your password">
+        </div>
+
+        <!-- Confirm Password -->
+        <div>
+            <label for="{{ form.password2.id_for_label }}" class="block text-sm font-medium text-slate-700 mb-2">
+                {{ form.password2.label }}
+            </label>
+            <input type="password"
+                   name="{{ form.password2.name }}"
+                   id="{{ form.password2.id_for_label }}"
+                   class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-slate-900 placeholder-slate-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                   placeholder="Confirm your password">
+        </div>
+
+        <button type="submit"
+                class="w-full rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white transition hover:bg-slate-900">
+            Create account
+        </button>
+
+    </form>
+</div>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+
+    const accountType = document.querySelectorAll("input[name='account_type']");
+    const vendorFields = document.getElementById("vendorFields");
+
+    function toggleVendorFields() {
+        let selected = document.querySelector("input[name='account_type']:checked");
+
+        if (selected && selected.value === "vendor") {
+            vendorFields.classList.remove("hidden");
+        } else {
+            vendorFields.classList.add("hidden");
+        }
+    }
+
+    accountType.forEach(radio => {
+        radio.addEventListener("change", toggleVendorFields);
+    });
+
+    toggleVendorFields();
+});
+</script>
+
+{% endblock %}

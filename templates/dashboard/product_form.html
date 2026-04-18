@@ -1,0 +1,60 @@
+{% extends 'Base/base.html' %}
+
+{% block title %}Edit Product - Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-soft">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-3xl font-bold text-slate-900">Edit Product</h1>
+                <p class="mt-2 text-sm text-slate-600">Update product details</p>
+            </div>
+            <a href="{% url 'dashboard:products' %}" class="px-4 py-2 rounded-lg bg-slate-900 text-white font-semibold hover:bg-slate-800">← Back</a>
+        </div>
+    </div>
+
+    <!-- Form -->
+    <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-soft">
+        <form method="POST" class="space-y-4">
+            {% csrf_token %}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-900 mb-2">Product Name</label>
+                    {{ form.product_name }}
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-900 mb-2">Category</label>
+                    {{ form.category }}
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-900 mb-2">Vendor</label>
+                    {{ form.vendor }}
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-900 mb-2">Price</label>
+                    {{ form.price }}
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-900 mb-2">Stock</label>
+                    {{ form.stock }}
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-slate-900 mb-2">Description</label>
+                {{ form.product_description }}
+            </div>
+            <div class="flex items-center gap-4">
+                <label class="flex items-center gap-2">
+                    {{ form.is_active }}
+                    <span class="text-sm font-semibold text-slate-900">Active</span>
+                </label>
+                <button type="submit" class="px-6 py-2 bg-blue-500 text-white font-semibold rounded-lg hover:bg-blue-600">
+                    Update Product
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

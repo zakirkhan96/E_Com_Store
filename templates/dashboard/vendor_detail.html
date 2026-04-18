@@ -1,0 +1,57 @@
+{% extends 'Base/base.html' %}
+
+{% block title %}Vendor Details{% endblock %}
+
+{% block content %}
+<div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-soft">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <h1 class="text-3xl font-semibold text-slate-900">Vendor Details</h1>
+            <p class="mt-2 text-sm text-slate-500">View submitted vendor profile information for approval.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            <a href="{% url 'dashboard:pending_vendors' %}" class="rounded-full border border-slate-200 bg-slate-50 px-5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100">Back</a>
+            <a href="{% url 'dashboard:approve_vendor' vendor.id %}" class="rounded-full bg-green-100 px-5 py-2 text-sm font-semibold text-green-800 hover:bg-green-200">Approve</a>
+            <a href="{% url 'dashboard:reject_vendor' vendor.id %}" class="rounded-full bg-red-100 px-5 py-2 text-sm font-semibold text-red-800 hover:bg-red-200">Reject</a>
+        </div>
+    </div>
+
+    <div class="mt-8 grid gap-6 lg:grid-cols-2">
+        <div class="rounded-[1.75rem] border border-slate-200 bg-slate-50 p-6">
+            <h2 class="text-lg font-semibold text-slate-900">Basic Info</h2>
+            <div class="mt-4 space-y-4 text-sm text-slate-700">
+                <div>
+                    <p class="text-slate-500">Username</p>
+                    <p class="mt-1 font-semibold text-slate-900">{{ vendor.user.username }}</p>
+                </div>
+                <div>
+                    <p class="text-slate-500">Email</p>
+                    <p class="mt-1 font-semibold text-slate-900">{{ vendor.user.email }}</p>
+                </div>
+                <div>
+                    <p class="text-slate-500">Registered</p>
+                    <p class="mt-1 font-semibold text-slate-900">{{ vendor.created_at|date:'M d, Y H:i' }}</p>
+                </div>
+                <div>
+                    <p class="text-slate-500">Status</p>
+                    <p class="mt-1 font-semibold text-slate-900">Pending approval</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="rounded-[1.75rem] border border-slate-200 bg-slate-50 p-6">
+            <h2 class="text-lg font-semibold text-slate-900">Store Details</h2>
+            <div class="mt-4 space-y-4 text-sm text-slate-700">
+                <div>
+                    <p class="text-slate-500">Store name</p>
+                    <p class="mt-1 font-semibold text-slate-900">{{ vendor.store_name|default:'Not provided' }}</p>
+                </div>
+                <div>
+                    <p class="text-slate-500">Store description</p>
+                    <p class="mt-1 text-slate-900 whitespace-pre-line">{{ vendor.store_description|default:'Not provided' }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

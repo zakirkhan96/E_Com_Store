@@ -1,0 +1,97 @@
+{% extends 'Base/base.html' %}
+
+{% block title %}Update Order Status - Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-soft">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-3xl font-bold text-slate-900">Update Order Status</h1>
+                <p class="mt-2 text-sm text-slate-600">Order #{{ order.id }}</p>
+            </div>
+            <a href="{% url 'dashboard:orders' %}" class="px-4 py-2 rounded-lg bg-slate-900 text-white font-semibold hover:bg-slate-800">← Back</a>
+        </div>
+    </div>
+
+    <!-- Order Details -->
+    <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-soft">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+            <div>
+                <h3 class="font-semibold text-slate-900 mb-3">Customer Information</h3>
+                <div class="space-y-2 text-sm text-slate-600">
+                    <p><span class="font-semibold">Name:</span> {{ order.user.username }}</p>
+                    <p><span class="font-semibold">Email:</span> {{ order.user.email }}</p>
+                </div>
+            </div>
+            <div>
+                <h3 class="font-semibold text-slate-900 mb-3">Order Information</h3>
+                <div class="space-y-2 text-sm text-slate-600">
+                    <p><span class="font-semibold">Total Amount:</span> ${{ order.total_paid }}</p>
+                    <p><span class="font-semibold">Date:</span> {{ order.created_at|date:'M d, Y • g:i A' }}</p>
+                    <p><span class="font-semibold">Items:</span> {{ order.items.count }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Shipping Address -->
+        <div class="mb-6 pb-6 border-b border-slate-200">
+            <h3 class="font-semibold text-slate-900 mb-3">Shipping Address</h3>
+            <p class="text-sm text-slate-600">{{ order.shipping_name }}</p>
+            <p class="text-sm text-slate-600">{{ order.shipping_address }}</p>
+            <p class="text-sm text-slate-600">{{ order.shipping_city }}, {{ order.shipping_zip }}</p>
+            <p class="text-sm text-slate-600">{{ order.shipping_country }}</p>
+        </div>
+
+        <!-- Order Items -->
+        <div class="mb-6">
+            <h3 class="font-semibold text-slate-900 mb-3">Order Items</h3>
+            <div class="space-y-2">
+                {% for item in order.items.all %}
+                <div class="flex justify-between items-center p-3 bg-slate-50 rounded-lg">
+                    <div>
+                        <p class="font-semibold text-slate-900">{{ item.product.product_name }}</p>
+                        <p class="text-sm text-slate-600">Quantity: {{ item.quantity }}</p>
+                    </div>
+                    <p class="font-semibold text-slate-900">${{ item.total_price }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Update Status Form -->
+    <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-soft">
+        <h2 class="text-lg font-semibold text-slate-900 mb-6">Change Order Status</h2>
+        <form method="POST" class="space-y-4">
+            {% csrf_token %}
+            <div>
+                <label class="block text-sm font-semibold text-slate-900 mb-2">Current Status</label>
+                <div class="px-4 py-3 rounded-lg bg-slate-100 text-slate-900 font-semibold">
+                    {{ order.status|capfirst }}
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-slate-900 mb-2">New Status</label>
+                <select name="status" class="w-full border border-slate-300 rounded-lg p-3 text-slate-900 focus:outline-none focus:border-blue-500">
+                    <option value="">-- Select Status --</option>
+                    {% for status_code, status_display in status_choices %}
+                    <option value="{{ status_code }}" {% if status_code == order.status %}selected{% endif %}>
+                        {{ status_display }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="flex gap-3">
+                <button type="submit" class="px-6 py-2 bg-blue-500 text-white font-semibold rounded-lg hover:bg-blue-600">
+                    Update Status
+                </button>
+                <a href="{% url 'dashboard:orders' %}" class="px-6 py-2 bg-slate-300 text-slate-900 font-semibold rounded-lg hover:bg-slate-400">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

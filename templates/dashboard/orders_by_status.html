@@ -1,0 +1,72 @@
+{% extends 'Base/base.html' %}
+
+{% block title %}{{ status_display }} Orders - Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <!-- Header -->
+    <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-soft">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-3xl font-bold text-slate-900">{{ status_display }} Orders</h1>
+                <p class="mt-2 text-sm text-slate-600">Total: {{ orders.count }} orders</p>
+            </div>
+            <a href="{% url 'dashboard:index' %}" class="px-4 py-2 rounded-lg bg-slate-900 text-white font-semibold hover:bg-slate-800">← Back to Dashboard</a>
+        </div>
+    </div>
+
+    <!-- Orders List -->
+    <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-soft">
+        {% if orders %}
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead class="border-b border-slate-200">
+                    <tr>
+                        <th class="text-left py-3 px-4 font-semibold text-slate-900">Order ID</th>
+                        <th class="text-left py-3 px-4 font-semibold text-slate-900">Customer</th>
+                        <th class="text-left py-3 px-4 font-semibold text-slate-900">Email</th>
+                        <th class="text-left py-3 px-4 font-semibold text-slate-900">Amount</th>
+                        <th class="text-left py-3 px-4 font-semibold text-slate-900">Items</th>
+                        <th class="text-left py-3 px-4 font-semibold text-slate-900">Date</th>
+                        <th class="text-left py-3 px-4 font-semibold text-slate-900">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr class="border-b border-slate-100 hover:bg-slate-50">
+                        <td class="py-4 px-4 text-slate-900 font-mono text-xs font-bold">{{ order.id }}</td>
+                        <td class="py-4 px-4">
+                            <p class="font-semibold text-slate-900">{{ order.user.username }}</p>
+                        </td>
+                        <td class="py-4 px-4 text-slate-700 text-xs">{{ order.user.email }}</td>
+                        <td class="py-4 px-4 font-bold text-slate-900 text-lg">${{ order.total_paid }}</td>
+                        <td class="py-4 px-4 text-slate-700">{{ order.items.count }} items</td>
+                        <td class="py-4 px-4 text-slate-600 text-xs">{{ order.created_at|date:'M d, Y • g:i A' }}</td>
+                        <td class="py-4 px-4 flex gap-2">
+                            <a href="{% url 'order:track' order.id %}" class="px-3 py-1 bg-blue-500 text-white rounded font-semibold text-xs hover:bg-blue-600" target="_blank">
+                                View
+                            </a>
+                            <a href="{% url 'dashboard:order_status' order.id %}" class="px-3 py-1 bg-yellow-500 text-white rounded font-semibold text-xs hover:bg-yellow-600">
+                                Update Status
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-8">
+            <p class="text-slate-600 text-lg">No {{ status_display|lower }} orders found.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Back Button -->
+    <div class="text-center">
+        <a href="{% url 'dashboard:orders' %}" class="inline-block px-6 py-3 rounded-lg bg-slate-900 text-white font-semibold hover:bg-slate-800">
+            ← Back to All Orders
+        </a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends 'Base/base.html' %}
+
+{% block title %}Order History{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-soft">
+        <h1 class="text-2xl font-semibold text-slate-900">Order history</h1>
+        <p class="mt-2 text-sm text-slate-500">Review your completed and pending orders.</p>
+    </div>
+    {% if orders %}
+    <div class="grid gap-4">
+        {% for order in orders %}
+        <div class="rounded-[1.75rem] border border-slate-200 bg-white p-6 shadow-soft">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex-1">
+                    <p class="text-sm text-slate-500">Order #{{ order.id }}</p>
+                    <p class="mt-1 text-lg font-semibold text-slate-900">${{ order.total_paid }}</p>
+                </div>
+                <div class="rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700">{{ order.status|capfirst }}</div>
+            </div>
+            <p class="mt-4 text-sm text-slate-500">Placed {{ order.created_at|date:'M d, Y' }}</p>
+            <div class="mt-4 flex gap-3">
+                <a href="{% url 'order:detail' order.id %}" class="px-4 py-2 text-sm font-semibold bg-slate-900 text-white rounded-lg hover:bg-slate-800 transition">
+                    View details
+                </a>
+                <a href="{% url 'order:track' order.id %}" class="px-4 py-2 text-sm font-semibold bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition">
+                    Track order
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="rounded-[1.75rem] border border-dashed border-slate-300 bg-slate-50 p-8 text-center text-slate-500">
+        No orders have been placed yet.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

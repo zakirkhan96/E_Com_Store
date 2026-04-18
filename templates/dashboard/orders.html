@@ -1,0 +1,85 @@
+{% extends 'Base/base.html' %}
+
+{% block title %}Manage Orders - Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <!-- Header -->
+    <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-soft">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-3xl font-bold text-slate-900">Manage Orders</h1>
+                <p class="mt-2 text-sm text-slate-600">View and update order statuses</p>
+            </div>
+            <a href="{% url 'dashboard:index' %}" class="px-4 py-2 rounded-lg bg-slate-900 text-white font-semibold hover:bg-slate-800">← Back to Dashboard</a>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="rounded-[1.75rem] border border-slate-200 bg-white p-6 shadow-soft">
+        <div class="flex gap-2 flex-wrap">
+            <a href="{% url 'dashboard:orders' %}" class="px-4 py-2 rounded-lg font-semibold {% if not status_filter %}bg-blue-500 text-white{% else %}bg-slate-100 text-slate-900{% endif %}">All Orders</a>
+            <a href="?status=pending" class="px-4 py-2 rounded-lg font-semibold {% if status_filter == 'pending' %}bg-blue-500 text-white{% else %}bg-slate-100 text-slate-900{% endif %}">Pending</a>
+            <a href="?status=processing" class="px-4 py-2 rounded-lg font-semibold {% if status_filter == 'processing' %}bg-blue-500 text-white{% else %}bg-slate-100 text-slate-900{% endif %}">Processing</a>
+            <a href="?status=shipped" class="px-4 py-2 rounded-lg font-semibold {% if status_filter == 'shipped' %}bg-blue-500 text-white{% else %}bg-slate-100 text-slate-900{% endif %}">Shipped</a>
+            <a href="?status=completed" class="px-4 py-2 rounded-lg font-semibold {% if status_filter == 'completed' %}bg-blue-500 text-white{% else %}bg-slate-100 text-slate-900{% endif %}">Completed</a>
+            <a href="?status=cancelled" class="px-4 py-2 rounded-lg font-semibold {% if status_filter == 'cancelled' %}bg-blue-500 text-white{% else %}bg-slate-100 text-slate-900{% endif %}">Cancelled</a>
+        </div>
+    </div>
+
+    <!-- Orders List -->
+    <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-soft">
+        <h2 class="text-lg font-semibold text-slate-900 mb-6">Orders ({{ orders.count }})</h2>
+        {% if orders %}
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead class="border-b border-slate-200">
+                    <tr>
+                        <th class="text-left py-3 px-4 font-semibold text-slate-900">Order ID</th>
+                        <th class="text-left py-3 px-4 font-semibold text-slate-900">Customer</th>
+                        <th class="text-left py-3 px-4 font-semibold text-slate-900">Amount</th>
+                        <th class="text-left py-3 px-4 font-semibold text-slate-900">Items</th>
+                        <th class="text-left py-3 px-4 font-semibold text-slate-900">Status</th>
+                        <th class="text-left py-3 px-4 font-semibold text-slate-900">Date</th>
+                        <th class="text-left py-3 px-4 font-semibold text-slate-900">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr class="border-b border-slate-100 hover:bg-slate-50">
+                        <td class="py-4 px-4 text-slate-900 font-mono text-xs">{{ order.id }}</td>
+                        <td class="py-4 px-4">
+                            <div>
+                                <p class="font-semibold text-slate-900">{{ order.user.username }}</p>
+                                <p class="text-xs text-slate-500">{{ order.user.email }}</p>
+                            </div>
+                        </td>
+                        <td class="py-4 px-4 font-semibold text-slate-900">${{ order.total_paid }}</td>
+                        <td class="py-4 px-4 text-slate-700">{{ order.items.count }} items</td>
+                        <td class="py-4 px-4">
+                            <span class="px-3 py-1 rounded-full text-xs font-semibold
+                                {% if order.status == 'completed' %}bg-green-100 text-green-800
+                                {% elif order.status == 'shipped' %}bg-yellow-100 text-yellow-800
+                                {% elif order.status == 'processing' %}bg-purple-100 text-purple-800
+                                {% elif order.status == 'cancelled' %}bg-red-100 text-red-800
+                                {% else %}bg-blue-100 text-blue-800{% endif %}">
+                                {{ order.status|capfirst }}
+                            </span>
+                        </td>
+                        <td class="py-4 px-4 text-slate-600">{{ order.created_at|date:'M d, Y' }}</td>
+                        <td class="py-4 px-4">
+                            <a href="{% url 'dashboard:order_status' order.id %}" class="px-3 py-1 bg-blue-500 text-white rounded font-semibold text-xs hover:bg-blue-600 inline-block">
+                                Update
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-center text-slate-600 py-8">No orders found.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
